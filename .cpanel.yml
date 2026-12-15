@@ -1,4 +1,6 @@
+---
 deployment:
   tasks:
-    - /bin/echo "Repository deployment started"
+    - /bin/echo "Starting CheckoutChamp deployment"
     - /bin/cp -R /home/graciouscocp/repositories/checkoutchamp-deploy/. /home/graciouscocp/checkoutchamp/
+    - /bin/echo "CheckoutChamp files copied"
