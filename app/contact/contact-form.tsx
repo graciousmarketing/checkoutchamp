@@ -3,7 +3,13 @@
 import { FormEvent, useState } from "react";
 import { ArrowUpRight, LoaderCircle } from "lucide-react";
 
-type FormState = "idle" | "sending" | "success" | "error";
+declare global {
+  interface Window {
+    dataLayer?: Array<Record<string, unknown>>;
+  }
+}
+
+type FormState = "idle" | "sending" | "success" | "unavailable" | "error";
 
 export function ContactForm() {
   const [status, setStatus] = useState<FormState>("idle");
@@ -22,15 +28,33 @@ export function ContactForm() {
         body: JSON.stringify(payload),
       });
 
+      if (response.status === 503) {
+        setStatus("unavailable");
+        return;
+      }
+
       if (!response.ok) {
         throw new Error("Unable to send message");
       }
 
       form.reset();
+      window.dataLayer?.push({
+        event: "form_submission",
+        form_name: "checkout_champ_contact",
+      });
       setStatus("success");
     } catch {
       setStatus("error");
     }
+  }
+
+  if (status === "success") {
+    return (
+      <div className="contact-form-success" role="status" aria-live="polite">
+        <h3>Thank you!</h3>
+        <p>Your message has been received.</p>
+      </div>
+    );
   }
 
   return (
@@ -45,56 +69,19 @@ export function ContactForm() {
           <input name="email" type="email" autoComplete="email" required />
         </label>
         <label>
-          Store or funnel URL
-          <input
-            name="storeUrl"
-            type="url"
-            placeholder="https://yourstore.com"
-          />
+          Company <span>(optional)</span>
+          <input name="company" type="text" autoComplete="organization" />
         </label>
-        <label>
-          What do you need?
-          <select name="projectType" defaultValue="">
-            <option value="" disabled>
-              Select a project type
-            </option>
-            <option>Custom checkout build</option>
-            <option>Funnel or landing page</option>
-            <option>Upsell or order bump</option>
-            <option>Platform integration</option>
-            <option>Fix or optimization</option>
-          </select>
-        </label>
-        <label>
-          Monthly traffic or orders
-          <input
-            name="volume"
-            type="text"
-            placeholder="e.g. 50k visits / 2k orders"
-          />
-        </label>
-        <label>
-          Offer type
-          <input
-            name="offerType"
-            type="text"
-            placeholder="Supplements, coaching, SaaS..."
-          />
-        </label>
-        <label className="form-message form-wide">
-          Current stack
-          <input
-            name="currentStack"
-            type="text"
-            placeholder="Checkout Champ, Shopify, Stripe..."
-          />
+        <label className="form-wide">
+          Phone
+          <input name="phone" type="tel" autoComplete="tel" />
         </label>
         <label className="form-message">
-          Tell us what you are trying to ship or fix
+          Message
           <textarea
             name="message"
             rows={5}
-            placeholder="What is the current funnel doing, and what should it do instead?"
+            placeholder="What are you trying to build or fix?"
             required
           />
         </label>
@@ -121,13 +108,27 @@ export function ContactForm() {
           )}
         </button>
         <p aria-live="polite" className={`form-status form-status-${status}`}>
-          {status === "success" && "Thanks. Your message is on its way."}
+          {status === "unavailable" && (
+            <>
+              The form is temporarily unavailable. Please{" "}
+              <a href="mailto:info@graciousmarketing.com">email us</a> or use
+              Telegram.
+            </>
+          )}
           {status === "error" &&
             "Something went wrong. Please try again or use Telegram."}
         </p>
       </div>
       <p className="form-reassurance">
-        ✓ &nbsp; No spam. Just a useful first reply.
+        By submitting this form, you agree that Gracious Marketing may use
+        the information provided to respond to your inquiry.{" "}
+        <a
+          href="https://www.graciousmarketing.com/privacy-policy/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Privacy Policy
+        </a>
       </p>
     </form>
   );

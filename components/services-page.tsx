@@ -1,15 +1,14 @@
 "use client";
 
 import { Send, Sparkles } from "lucide-react";
-import { useEffect } from "react";
+import { MotionConfig, motion } from "framer-motion";
 import {
-  MotionConfig,
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-} from "framer-motion";
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { SiteFrame, telegram } from "./site-chrome";
 
 const services = [
@@ -78,7 +77,91 @@ const services = [
   ],
 ];
 
+const serviceSlugs = [
+  "checkout-pages",
+  "landing-pages",
+  "upsells-downsells",
+  "order-bumps",
+  "thank-you-pages",
+  "quiz-and-lead-funnels",
+  "payment-gateways",
+  "konnektive-integration",
+  "shopify-integration",
+];
+
 export function ServicesPage() {
+  const [activeServiceIndex, setActiveServiceIndex] = useState(0);
+  const [openMobileServiceIndex, setOpenMobileServiceIndex] = useState<
+    number | null
+  >(0);
+  const [pendingHashScrollIndex, setPendingHashScrollIndex] = useState<
+    number | null
+  >(null);
+  const mobileServiceButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [title, tagline, value, implementation, optimization] =
+    services[activeServiceIndex];
+
+  const selectService = (index: number) => {
+    setActiveServiceIndex(index);
+
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      const shouldOpen = openMobileServiceIndex !== index;
+      setOpenMobileServiceIndex(shouldOpen ? index : null);
+
+      if (shouldOpen) {
+        const prefersReducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        window.requestAnimationFrame(() => {
+          mobileServiceButtonRefs.current[index]?.scrollIntoView({
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+            block: "nearest",
+          });
+        });
+      }
+    } else {
+      setOpenMobileServiceIndex(index);
+    }
+  };
+
+  useEffect(() => {
+    const syncServiceFromHash = () => {
+      const index = serviceSlugs.indexOf(window.location.hash.slice(1));
+      if (index >= 0) {
+        setActiveServiceIndex(index);
+        setOpenMobileServiceIndex(index);
+        setPendingHashScrollIndex(index);
+      }
+    };
+
+    syncServiceFromHash();
+    window.addEventListener("hashchange", syncServiceFromHash);
+    return () => window.removeEventListener("hashchange", syncServiceFromHash);
+  }, []);
+
+  useEffect(() => {
+    if (
+      pendingHashScrollIndex === null ||
+      activeServiceIndex !== pendingHashScrollIndex ||
+      openMobileServiceIndex !== pendingHashScrollIndex
+    ) {
+      return;
+    }
+
+    const panelVariant = window.matchMedia("(max-width: 900px)").matches
+      ? "mobile"
+      : "desktop";
+    window.setTimeout(() => {
+      document
+        .getElementById(`service-detail-panel-${panelVariant}`)
+        ?.scrollIntoView({
+          behavior: "instant",
+          block: "center",
+        });
+    }, 100);
+    setPendingHashScrollIndex(null);
+  }, [activeServiceIndex, openMobileServiceIndex, pendingHashScrollIndex]);
+
   return (
     <SiteFrame className="services-page">
       <main>
@@ -97,7 +180,12 @@ export function ServicesPage() {
               integrations built by a developer who lives inside Checkout Champ.
             </p>
             <div className="hero-actions">
-              <a className="button primary" href={telegram}>
+              <a
+                className="button primary"
+                href={telegram}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <Send size={17} aria-hidden="true" /> Chat on Telegram
               </a>
               <a className="button secondary" href="/#contact">
@@ -107,55 +195,113 @@ export function ServicesPage() {
           </div>
           <FunnelDashboard />
         </section>
-        <nav className="service-pills" aria-label="Services navigation">
-          <div className="service-pills-inner">
-            {services.map(([title], i) => (
-              <a href={`#service-${i + 1}`} key={title}>
-                <span>{["▣", "▦", "⌁", "✓", "♧", "✣", "♧", "⌘", "↔"][i]}</span>
-                {title}
-              </a>
-            ))}
-          </div>
-        </nav>
-        <section className="service-detail-list">
-          {services.map(
-            ([title, tagline, value, implementation, optimization], i) => (
-              <article
-                className="service-detail"
-                id={`service-${i + 1}`}
-                key={title}
-              >
-                <div className="service-detail-head">
-                  <span className="detail-number">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h2>{title}</h2>
-                    <p className="detail-tagline">{tagline}</p>
+        <MotionConfig reducedMotion="user">
+          <section
+            className="service-explorer"
+            aria-labelledby="service-list-title"
+          >
+            <div className="service-explorer-intro">
+              <span className="eyebrow">
+                <i /> Checkout Champ services
+              </span>
+              <h2 id="service-list-title">
+                Built around the full customer journey
+              </h2>
+            </div>
+            <div className="service-explorer-layout">
+              <nav className="service-selector" aria-label="Choose a service">
+                <div className="service-selector-group">
+                  <h3>What customers see, in order</h3>
+                  <div className="service-selector-options">
+                    {services
+                      .slice(0, 6)
+                      .map(([serviceTitle, serviceTagline], index) => (
+                        <Fragment key={serviceTitle}>
+                          <button
+                            className={`service-option${activeServiceIndex === index ? " is-active" : ""}${openMobileServiceIndex === index ? " is-expanded" : ""}`}
+                            type="button"
+                            aria-pressed={activeServiceIndex === index}
+                            aria-expanded={openMobileServiceIndex === index}
+                            ref={(element) => {
+                              mobileServiceButtonRefs.current[index] = element;
+                            }}
+                            onClick={() => selectService(index)}
+                          >
+                            <span className="service-option-copy">
+                              <strong>{serviceTitle}</strong>
+                              <span>{serviceTagline}</span>
+                            </span>
+                          </button>
+                          {openMobileServiceIndex === index && (
+                            <ServiceShowcase
+                              variant="mobile"
+                              serviceIndex={index}
+                              title={title}
+                              tagline={tagline}
+                              value={value}
+                              implementation={implementation}
+                              optimization={optimization}
+                            />
+                          )}
+                        </Fragment>
+                      ))}
                   </div>
                 </div>
-                <div className="detail-columns">
-                  <div>
-                    <span className="detail-label">Business value</span>
-                    <p>{value}</p>
-                  </div>
-                  <div>
-                    <span className="detail-label">
-                      Technical implementation
-                    </span>
-                    <p>{implementation}</p>
-                  </div>
-                  <div>
-                    <span className="detail-label">
-                      Optimization opportunities
-                    </span>
-                    <p>{optimization}</p>
+                <div className="service-selector-group">
+                  <h3>Behind the checkout</h3>
+                  <div className="service-selector-options">
+                    {services
+                      .slice(6)
+                      .map(([serviceTitle, serviceTagline], offset) => {
+                        const index = offset + 6;
+
+                        return (
+                          <Fragment key={serviceTitle}>
+                            <button
+                              className={`service-option${activeServiceIndex === index ? " is-active" : ""}${openMobileServiceIndex === index ? " is-expanded" : ""}`}
+                              type="button"
+                              aria-pressed={activeServiceIndex === index}
+                              aria-expanded={openMobileServiceIndex === index}
+                              ref={(element) => {
+                                mobileServiceButtonRefs.current[index] = element;
+                              }}
+                              onClick={() => selectService(index)}
+                            >
+                              <span className="service-option-copy">
+                                <strong>{serviceTitle}</strong>
+                                <span>{serviceTagline}</span>
+                              </span>
+                            </button>
+                            {openMobileServiceIndex === index && (
+                              <ServiceShowcase
+                                variant="mobile"
+                                serviceIndex={index}
+                                title={title}
+                                tagline={tagline}
+                                value={value}
+                                implementation={implementation}
+                                optimization={optimization}
+                              />
+                            )}
+                          </Fragment>
+                        );
+                      })}
                   </div>
                 </div>
-              </article>
-            ),
-          )}
-        </section>
+              </nav>
+
+              <ServiceShowcase
+                variant="desktop"
+                serviceIndex={activeServiceIndex}
+                title={title}
+                tagline={tagline}
+                value={value}
+                implementation={implementation}
+                optimization={optimization}
+              />
+            </div>
+          </section>
+        </MotionConfig>
         <section className="cta-section">
           <div className="cta-container">
             <div className="cta-panel">
@@ -170,7 +316,12 @@ export function ServicesPage() {
                   </p>
                 </div>
                 <div className="cta-actions">
-                  <a className="button primary" href={telegram}>
+                  <a
+                    className="button primary"
+                    href={telegram}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     <Send size={17} aria-hidden="true" /> Chat on Telegram
                   </a>
                   <a className="button cta-secondary" href="/contact">
@@ -186,50 +337,243 @@ export function ServicesPage() {
   );
 }
 
-function AnimatedMetric({
+type ServiceShowcaseProps = {
+  variant: "desktop" | "mobile";
+  serviceIndex: number;
+  title: string;
+  tagline: string;
+  value: string;
+  implementation: string;
+  optimization: string;
+};
+
+function ServiceShowcase({
+  variant,
+  serviceIndex,
+  title,
+  tagline,
   value,
-  decimals = 0,
-  suffix = "",
-}: {
-  value: number;
-  decimals?: number;
-  suffix?: string;
-}) {
-  const count = useMotionValue(0);
-  const display = useTransform(
-    count,
-    (current) => `${current.toFixed(decimals)}${suffix}`,
+  implementation,
+  optimization,
+}: ServiceShowcaseProps) {
+  return (
+    <article
+      className={`service-showcase service-showcase-${variant}`}
+      id={`service-detail-panel-${variant}`}
+      aria-live="polite"
+    >
+      <ServicePreview serviceIndex={serviceIndex} />
+      <motion.div
+        className="service-showcase-content"
+        key={serviceIndex}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
+      >
+        <div className="service-showcase-heading">
+          <div>
+            <h3>{title}</h3>
+            <p>{tagline}</p>
+          </div>
+        </div>
+        <div className="service-insights">
+          <div className="service-insight">
+            <h4>Business value</h4>
+            <p>{value}</p>
+          </div>
+          <div className="service-insight">
+            <h4>How I build it</h4>
+            <p>{implementation}</p>
+          </div>
+          <div className="service-insight">
+            <h4>What I optimize</h4>
+            <p>{optimization}</p>
+          </div>
+        </div>
+        <div className="service-showcase-cta">
+          <a className="button primary" href="/contact">
+            Ask about {title.toLowerCase()}
+            <Send size={16} aria-hidden="true" />
+          </a>
+          <span>Reply with a short plan, no call needed.</span>
+        </div>
+      </motion.div>
+    </article>
   );
-  const reduceMotion = useReducedMotion();
+}
 
-  useEffect(() => {
-    if (reduceMotion) {
-      count.set(value);
-      return;
-    }
+function ServicePreview({ serviceIndex }: { serviceIndex: number }) {
+  let previewContent: ReactNode;
 
-    const controls = animate(count, value, { duration: 1.2, ease: "easeOut" });
-    return () => controls.stop();
-  }, [count, reduceMotion, value]);
+  switch (serviceIndex) {
+    case 0:
+      previewContent = (
+        <div className="preview-form-grid">
+          <div className="preview-field">Email</div>
+          <div className="preview-field">Phone</div>
+          <div className="preview-field preview-field-full">Card number</div>
+          <div className="preview-field">MM / YY</div>
+          <div className="preview-field">CVC</div>
+          <div className="preview-action preview-action-full">
+            Complete order
+          </div>
+        </div>
+      );
+      break;
+    case 1:
+      previewContent = (
+        <div className="preview-video">
+          <span className="preview-video-title" />
+          <span className="service-preview-line service-preview-line-long" />
+          <span className="service-preview-line" />
+          <span className="preview-action">Watch the video</span>
+          <span className="service-preview-line service-preview-line-short" />
+        </div>
+      );
+      break;
+    case 2:
+      previewContent = (
+        <div className="preview-stack">
+          <span className="preview-status">Order confirmed</span>
+          <div className="preview-offer">
+            <strong>Wait, one more offer</strong>
+            <span>Annual plan, save 30%.</span>
+          </div>
+          <span className="preview-action">Yes, add it</span>
+          <span className="preview-secondary-action">No thanks</span>
+        </div>
+      );
+      break;
+    case 3:
+      previewContent = (
+        <div className="preview-stack">
+          <div className="preview-field">Your order: Starter kit · $49</div>
+          <div className="preview-bump">
+            <span className="preview-checkbox" />
+            <span>
+              <strong>Add the setup guide</strong>
+              <br />
+              One tick, +$12 on this order.
+            </span>
+          </div>
+          <span className="preview-action">Complete order</span>
+        </div>
+      );
+      break;
+    case 4:
+      previewContent = (
+        <div className="preview-stack">
+          <span className="preview-status">✓ Order received</span>
+          <span className="preview-progress">
+            <i />
+          </span>
+          <span className="service-preview-line" />
+          <div className="preview-button-row">
+            <span className="preview-secondary-action">Track order</span>
+            <span className="preview-secondary-action">Invite a friend</span>
+          </div>
+        </div>
+      );
+      break;
+    case 5:
+      previewContent = (
+        <div className="preview-stack">
+          <strong className="preview-question">
+            What are you trying to fix?
+          </strong>
+          <span className="preview-choice">Low checkout completion</span>
+          <span className="preview-choice preview-choice-active">
+            Upsells don&apos;t convert
+          </span>
+          <span className="preview-choice">Subscription churn</span>
+          <span className="preview-progress">
+            <i />
+          </span>
+        </div>
+      );
+      break;
+    case 6:
+      previewContent = (
+        <div className="preview-stack">
+          <strong className="preview-question">Payment routing</strong>
+          <div className="preview-system-row">
+            <span>Stripe</span>
+            <b>Primary</b>
+          </div>
+          <div className="preview-system-row">
+            <span>PayPal</span>
+            <b>Fallback</b>
+          </div>
+          <div className="preview-system-row">
+            <span>Braintree</span>
+            <b>Ready</b>
+          </div>
+        </div>
+      );
+      break;
+    case 7:
+      previewContent = (
+        <div className="preview-stack">
+          <div className="preview-system-row preview-system-row-active">
+            <span>Order placed</span>
+            <b>synced</b>
+          </div>
+          <div className="preview-system-row preview-system-row-active">
+            <span>Subscription plan</span>
+            <b>active</b>
+          </div>
+          <div className="preview-system-row">
+            <span>Webhook → fulfillment</span>
+            <b>queued</b>
+          </div>
+        </div>
+      );
+      break;
+    default:
+      previewContent = (
+        <div className="preview-stack">
+          <div className="preview-platforms">
+            <span>Shopify</span>
+            <span>Checkout Champ</span>
+          </div>
+          <div className="preview-system-row">
+            <span>Products</span>
+            <b>in sync</b>
+          </div>
+          <div className="preview-system-row">
+            <span>Inventory</span>
+            <b>in sync</b>
+          </div>
+        </div>
+      );
+  }
 
   return (
-    <motion.span aria-label={`${value.toFixed(decimals)}${suffix}`}>
-      {display}
-    </motion.span>
+    <motion.div
+      className="service-preview"
+      key={serviceIndex}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: "easeOut" }}
+      aria-hidden="true"
+    >
+      <div className="service-preview-window">{previewContent}</div>
+    </motion.div>
   );
 }
 
 const chartBars = [28, 36, 34, 48, 42, 56, 66, 62, 81, 96];
+const flowStages = ["Landing page", "Checkout", "Upsell"];
 
 function FunnelDashboard() {
   return (
     <MotionConfig reducedMotion="user">
       <motion.aside
         className="funnel-dashboard"
-        aria-label="Animated funnel performance dashboard"
-        initial={{ opacity: 0, y: 24, rotateY: -7 }}
-        animate={{ opacity: 1, y: 0, rotateY: 0 }}
-        transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+        aria-label="Checkout Champ funnel workflow preview"
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: "easeOut" }}
       >
         <div className="dashboard-topbar">
           <div className="dashboard-lights" aria-hidden="true">
@@ -237,18 +581,18 @@ function FunnelDashboard() {
             <i />
             <i />
           </div>
-          <span className="dashboard-path">funnel / live</span>
+          <span className="dashboard-path">funnel / preview</span>
           <span className="dashboard-growth">
-            <AnimatedMetric value={34.8} decimals={1} suffix="%" />
+            <span>Preview</span>
           </span>
         </div>
 
         <div className="dashboard-content">
           <div className="conversion-panel">
-            <span className="dashboard-label">Conversion rate</span>
+            <span className="dashboard-label">Funnel workflow</span>
             <strong className="conversion-number">
-              <AnimatedMetric value={8.42} decimals={2} />
-              <small>%</small>
+              <span>Checkout</span>
+              <span>Champ</span>
             </strong>
             <div className="conversion-bars" aria-hidden="true">
               {chartBars.map((height, index) => (
@@ -271,33 +615,22 @@ function FunnelDashboard() {
               ))}
             </div>
             <div className="conversion-trend">
-              <span aria-hidden="true">↗</span> 2.6% vs. last build
+              <span aria-hidden="true">↗</span> Pages and integrations
             </div>
           </div>
 
           <div className="flow-panel">
             <div className="flow-panel-heading">
               <span>checkout flow</span>
-              <span>12:48:09</span>
+              <span>preview</span>
             </div>
-            {[
-              ["Landing page", 100],
-              ["Checkout", 72],
-              ["Upsell", 41],
-            ].map(([label, percentage], index) => (
+            {flowStages.map((label, index) => (
               <div className="flow-stage" key={label}>
                 <div className="flow-stage-heading">
                   <span>{label}</span>
-                  <span>{percentage}%</span>
+                  <span>Build step</span>
                 </div>
-                <div
-                  className="flow-stage-track"
-                  role="progressbar"
-                  aria-label={`${label} completion`}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Number(percentage)}
-                >
+                <div className="flow-stage-track" aria-hidden="true">
                   <motion.span
                     className={`flow-stage-fill flow-stage-fill-${index}`}
                     initial={{ scaleX: 0 }}
@@ -307,24 +640,24 @@ function FunnelDashboard() {
                       delay: 0.35 + index * 0.16,
                       ease: "easeOut",
                     }}
-                    style={{ width: `${percentage}%`, transformOrigin: "left" }}
+                    style={{ width: "100%", transformOrigin: "left" }}
                   />
                 </div>
               </div>
             ))}
             <motion.div
               className="order-bump-card"
-              initial={{ opacity: 0, y: 8 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.8, ease: "easeOut" }}
             >
               <div className="order-bump-label">
-                <Sparkles size={14} aria-hidden="true" /> Order bump live
+                <Sparkles size={14} aria-hidden="true" /> Optional funnel component
               </div>
-              <strong>Add premium protection</strong>
+              <strong>Post-purchase offer</strong>
               <div className="order-bump-stats">
-                <span>+ $28.00 AOV</span>
-                <span>68% accept</span>
+                <span>Offer setup</span>
+                <span>Routing</span>
               </div>
             </motion.div>
           </div>
@@ -332,22 +665,16 @@ function FunnelDashboard() {
 
         <div className="dashboard-summary">
           <div>
-            <strong>
-              <AnimatedMetric value={34} suffix="%" />
-            </strong>
-            <span>Conversion up</span>
+            <strong>Build</strong>
+            <span>Checkout</span>
           </div>
           <div>
-            <strong>
-              $<AnimatedMetric value={28} />
-            </strong>
-            <span>AOV lift</span>
+            <strong>Connect</strong>
+            <span>Konnektive</span>
           </div>
           <div>
-            <strong>
-              <AnimatedMetric value={2.1} decimals={1} suffix="s" />
-            </strong>
-            <span>LCP</span>
+            <strong>Review</strong>
+            <span>Responsive</span>
           </div>
         </div>
       </motion.aside>

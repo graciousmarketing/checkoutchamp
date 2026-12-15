@@ -1,19 +1,23 @@
 import { Send } from "lucide-react";
-import { SiteFrame, telegram } from "@/components/site-chrome";
+import {
+  SiteFrame,
+  telegram,
+} from "@/components/site-chrome";
+import { externalLinkProps } from "@/lib/external-link";
 import { ContactForm } from "./contact-form";
 
 const contactCards = [
-  ["Telegram", "+92 304 7296295", "Open Telegram →", telegram],
-  ["LinkedIn", "@graciousmarketing", "View profile →", "#"],
+  ["Phone", "(929) 294-6691", "Call now →", "tel:+19292946691"],
   [
     "Email",
-    "hello@graciousmarketing.com",
+    "info@graciousmarketing.com",
     "Send email →",
-    "mailto:hello@graciousmarketing.com",
+    "mailto:info@graciousmarketing.com",
   ],
+  ["Telegram", "@samdoomra", "Open Telegram →", telegram],
 ];
 const questions = [
-  ["How Quickly Do You Reply?", "Response time within 2-4 hours usually."],
+  ["How Quickly Do You Reply?", "A response-time promise is pending confirmation. Please use the form or call for the quickest response."],
   [
     "Do You Work With Agencies?",
     "Yes, white label Checkout Champ engagements for agencies serving DTC and info product clients are welcome.",
@@ -41,8 +45,8 @@ export default function ContactPage() {
               Developer
             </h1>
             <p>
-              Reach out on Telegram for the fastest response. Every message
-              reaches us directly. No assistants, no ticket queue.
+              Call, email, book a 15-minute call, or send a short project
+              brief. Telegram remains available as a secondary option.
             </p>
           </div>
         </section>
@@ -54,16 +58,32 @@ export default function ContactPage() {
               Every message reaches the team directly. Use the form for a
               considered brief or choose the fastest route for a quick question.
             </p>
+            {process.env.NEXT_PUBLIC_BOOKING_URL && (
+              <a
+                className="button primary"
+                href={process.env.NEXT_PUBLIC_BOOKING_URL}
+                {...externalLinkProps(process.env.NEXT_PUBLIC_BOOKING_URL)}
+                data-conversion="booking"
+              >
+                Book a 15-minute call
+              </a>
+            )}
             <div className="contact-cards">
               {contactCards.map(([title, detail, action, href]) => (
-                <a className="contact-card" href={href} key={title}>
+                <a
+                  className="contact-card"
+                  href={href}
+                  target={title === "Telegram" ? "_blank" : undefined}
+                  rel={title === "Telegram" ? "noreferrer" : undefined}
+                  key={title}
+                >
                   <span className="contact-icon">
                     {title === "Telegram" ? (
                       <Send size={18} aria-hidden="true" />
                     ) : title === "Email" ? (
                       "✉"
                     ) : (
-                      "in"
+                      "☎"
                     )}
                   </span>
                   <div>
@@ -79,14 +99,14 @@ export default function ContactPage() {
                 <span className="contact-note-icon">◷</span>
                 <div>
                   <strong>Response time</strong>
-                  <p>Usually within 2-4 hours.</p>
+                  <p>Promise pending confirmation.</p>
                 </div>
               </div>
               <div className="response-card">
                 <span className="contact-note-icon">♧</span>
                 <div>
-                  <strong>Working remotely</strong>
-                  <p>Multan, Pakistan · worldwide projects.</p>
+                  <strong>Office location</strong>
+                  <p>477 Madison Avenue, 6th Floor, New York, NY 10022.</p>
                 </div>
               </div>
             </div>

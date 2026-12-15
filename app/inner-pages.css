@@ -24,6 +24,17 @@
 .inner-hero-copy {
   max-width: 60%;
 }
+.about-page .inner-hero {
+  gap: clamp(24px, 4vw, 48px);
+}
+.about-page .inner-hero-copy {
+  flex: 1 1 0;
+  max-width: 54%;
+  min-width: 0;
+}
+.about-page .about-hero-visual {
+  max-width: min(46%, 540px);
+}
 .about-hero-visual,
 .hero-visual {
   max-width: 40%;
@@ -60,87 +71,35 @@
 }
 .about-hero-visual {
   position: relative;
-  flex: 0 1 460px;
-  width: min(100%, 460px);
-  min-height: 460px;
+  flex: 0 1 540px;
+  width: min(100%, 540px);
+  min-height: 0;
   display: grid;
   place-items: center;
+  background: transparent;
 }
-.about-hero-visual .portrait-card {
-  width: min(100%, 400px);
+.about-hero-image {
+  position: relative;
+  z-index: 0;
+  display: block;
+  width: 100%;
   height: auto;
   aspect-ratio: 1;
-  border-color: #e8ebee;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #f36b18 0%, #f2f7fa 100%);
-  box-shadow: 0 18px 42px rgba(28, 40, 54, 0.1);
-}
-.about-hero-visual .portrait-card .orange-orb {
-  display: none;
-}
-.about-hero-visual .portrait-card img {
-  object-fit: cover;
-  object-position: 77% center;
-}
-.about-certification-tags {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  border: 0;
+  background: transparent;
+  object-fit: contain;
   pointer-events: none;
 }
-.about-certification-tag {
-  display: flex;
+.about-hero-portrait {
   position: absolute;
-  width: clamp(145px, 42%, 195px);
-  min-height: 66px;
-  align-items: center;
-  gap: 8px;
-  padding: 10px;
-  border: 1px solid #f4e5dc;
-  border-radius: 15px;
-  background: rgba(255, 255, 255, 0.97);
-  box-shadow: 0 12px 24px rgba(91, 57, 32, 0.1);
-  color: #182238;
-}
-.about-certification-tag-registered {
-  top: 13%;
-  right: -23%;
-}
-.about-certification-tag-certified {
-  top: 60%;
-  right: -20%;
-}
-.about-certification-tag-specialist {
-  top: 92%;
-  left: 42%;
-}
-.about-certification-icon {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: none;
-  place-items: center;
+  z-index: 1;
+  top: 30.3333%;
+  left: 26.1667%;
+  width: 47.6667%;
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: #fff0e6;
-  color: #f36b18;
-}
-.about-certification-tag strong,
-.about-certification-tag small {
-  display: block;
-}
-.about-certification-tag strong {
-  font-size: 11px;
-  line-height: 1.2;
-}
-.about-certification-tag small {
-  margin-top: 3px;
-  color: #718094;
-  font-size: 9px;
-  line-height: 1.2;
+  object-fit: cover;
+  object-position: center;
 }
 .about-orb {
   position: absolute;
@@ -544,6 +503,11 @@
   border-radius: 18px;
   background: #fffaf5;
 }
+.contact-brief-panel .contact-form-intro {
+  max-width: none;
+  margin: 0 0 26px;
+  text-align: left;
+}
 .contact-form-intro h2 {
   margin: 13px 0 0;
   color: var(--ink);
@@ -566,14 +530,38 @@
   font-size: 10px;
   font-weight: 700;
 }
-.contact-form-intro p {
-  margin: 14px 0 26px;
+.contact-brief-panel .contact-form-intro p {
+  margin: 14px 0 0;
   color: var(--muted);
   font-size: 13px;
+  text-align: left;
 }
 .contact-form {
   padding: 0;
   background: transparent;
+}
+.contact-form-success {
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid #b9e5d4;
+  border-radius: 12px;
+  background: #f6fcf9;
+  text-align: center;
+}
+.contact-form-success h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+}
+.contact-form-success p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
 }
 .form-fields {
   display: grid;
@@ -718,17 +706,16 @@
     align-items: stretch;
     gap: 32px;
   }
+  .about-page .inner-hero-copy {
+    flex: initial;
+    max-width: 100%;
+  }
   .about-page .about-hero-visual {
-    display: grid !important;
-    max-width: 480px;
-    min-height: 390px;
+    display: grid;
+    max-width: 540px;
+    min-height: 0;
     flex: none;
     margin: 0 auto;
-  }
-  .about-page .about-hero-visual .portrait-card {
-    width: 400px;
-    height: auto;
-    aspect-ratio: 1;
   }
   .principles-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -781,22 +768,6 @@
   }
 }
 @media (max-width: 640px) {
-  .about-page .about-hero-visual .portrait-card {
-    width: 80%;
-  }
-  .about-certification-tag-registered {
-    display: none;
-  }
-  .about-certification-tag-certified {
-    top: 2%;
-    right: 60%;
-    min-height: 10px;
-  }
-  .about-certification-tag-specialist {
-    top: 84%;
-    left: 60%;
-    min-height: 10px;
-  }
   .inner-hero {
     min-height: 500px;
     padding-top: 75px;

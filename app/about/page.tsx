@@ -38,7 +38,7 @@ const timelineItems = [
   {
     year: "2022",
     title: "Web Developer",
-    text: "Built landing pages, Shopify theme customizations and small ecommerce integrations for local and international brands.",
+    text: "Built landing pages, Shopify theme customizations and small ecommerce integrations for New York businesses.",
     Icon: Code2,
   },
   {
@@ -78,7 +78,12 @@ export default function AboutPage() {
               the code and the process, comes from real project work.
             </p>
             <div className="hero-actions">
-              <a className="button primary" href={telegram}>
+              <a
+                className="button primary"
+                href={telegram}
+                target="_blank"
+                rel="noreferrer"
+              >
                 Chat on Telegram
               </a>
               <a className="button secondary" href="/contact">
@@ -157,7 +162,12 @@ export default function AboutPage() {
                   </p>
                 </div>
                 <div className="cta-actions">
-                  <a className="button primary" href={telegram}>
+                  <a
+                    className="button primary"
+                    href={telegram}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
                     <Send size={17} aria-hidden="true" /> Chat on Telegram
                   </a>
                   <a className="button cta-secondary" href="/contact">

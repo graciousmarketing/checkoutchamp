@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { SiteFrame, telegram } from "./site-chrome";
+import {
+  bookingUrl,
+  email,
+  phone,
+  phoneDisplay,
+  SiteFrame,
+  telegram,
+} from "./site-chrome";
+import { externalLinkProps } from "@/lib/external-link";
 import { HomeHeroVisual } from "./home-hero-visual";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -64,6 +72,19 @@ const services = [
     "Product sync, inventory, fulfillment and analytics wired cleanly between Shopify and Checkout Champ.",
   ],
 ];
+const serviceLinks = [
+  "/services#checkout-pages",
+  "/services#landing-pages",
+  "/services#upsells-downsells",
+  "/services#order-bumps",
+  "/services#thank-you-pages",
+  "/services#quiz-and-lead-funnels",
+  "/services#payment-gateways",
+  "/services#konnektive-integration",
+  "/services#shopify-integration",
+];
+const serviceTimelineOrder = [1, 5, 0, 3, 2, 4];
+const integrationServiceOrder = [6, 7, 8];
 
 const audiences = [
   [
@@ -136,6 +157,108 @@ const faqs = [
     "What does an engagement usually look like?",
     "We start with discovery and a clear scope, then build, integrate, test and optimize around real conversion data.",
   ],
+  [
+    "How much does a project cost and how long does it take?",
+    "Package scope and starting prices are listed on this page. Timing depends on the selected package and available integrations; Arun must confirm the final schedule before work begins.",
+  ],
+  [
+    "Do you work with NYC brands only?",
+    "No. Our team is New York-based and prioritizes NYC ecommerce brands, with project availability that can extend to additional U.S. businesses.",
+  ],
+  [
+    "Do you offer white-label work for agencies?",
+    "Yes. Our white-label option is available for New York agencies that need Checkout Champ, upsell funnel, Shopify, or Konnektive development under their own brand.",
+  ],
+];
+
+const processTimeline: Array<[string, string, string, LucideIcon]> = [
+  [
+    "01",
+    "Discovery & Planning",
+    "I map your offer, funnel flow and tech stack, then document page scope, integrations and tracking before writing any code.",
+    ClipboardList,
+  ],
+  [
+    "02",
+    "Build & Integrate",
+    "Checkout pages, upsells and CRM connections are built inside Checkout Champ with clean code. Payments, pixels and webhooks are tested end to end.",
+    Settings2,
+  ],
+  [
+    "03",
+    "Launch & Optimize",
+    "Go live with a rollback plan, then iterate on order bumps, upsell layouts and payment routing using real conversion data.",
+    Rocket,
+  ],
+];
+
+const platformLogos = [
+  ["Checkout Champ", "/assets/platform-checkoutchamp.png"],
+  ["Shopify", "/assets/platform-shopify.png"],
+  ["Konnektive CRM", "/assets/platform-konnektive.png"],
+  ["Funnelish", "/assets/platform-funnelish.webp"],
+  ["Sticky.io", "/assets/platform-sticky-io.webp"],
+  ["Reign", "/assets/platform-reign.webp"],
+  ["GoHighLevel", "/assets/platform-gohighlevel.webp"],
+];
+
+const featuredProjects: Array<{
+  name: string;
+  title: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+  links: Array<[string, string]>;
+}> = [
+  {
+    name: "Relivex",
+    title: "Checkout funnel",
+    description:
+      "Lander, checkout, post-purchase offers, downsell, and thank-you flow.",
+    image: "/assets/relivex.webp",
+    imageAlt: "ReliveX product charging case",
+    links: [
+      ["Lander", "https://try.relivex.com/lander/"],
+      [
+        "Checkout",
+        "https://get.relivex.com/checkouts-d?products=46%3A1%3B12%3A1%3B5%3A1%3B10%3A1",
+      ],
+      ["Upsell 1", "https://get.relivex.com/offer1"],
+      ["Downsell", "https://get.relivex.com/downsell-offer1"],
+      ["Upsell 2", "https://get.relivex.com/offer2"],
+      ["Thank you", "https://get.relivex.com/thankyou"],
+    ],
+  },
+  {
+    name: "Ultradries",
+    title: "Leakproof underwear",
+    description:
+      "Product page, checkout, post-purchase offers, and thank-you flow.",
+    image: "/assets/ultradries.webp",
+    imageAlt: "Ultradries leakproof underwear set",
+    links: [
+      ["Product", "https://ultradries.com/products/presell-v3-us"],
+      ["Checkout", "https://checkout.ultradries.com/checkout"],
+      ["Upsell 1", "https://checkout.ultradries.com/offer1"],
+      ["Upsell 2", "https://checkout.ultradries.com/offer2"],
+      ["Thank you", "https://checkout.ultradries.com/thankyou"],
+    ],
+  },
+  {
+    name: "Nivara",
+    title: "FerraVital™ Ferritin Support CC",
+    description: "Product page, checkout, and thank-you flow.",
+    image: "/assets/nivara.webp",
+    imageAlt: "Nivara FerraVital product bottle",
+    links: [
+      [
+        "Product",
+        "https://nivara-shop.com/products/ferravital-ferritin-support-cc",
+      ],
+      ["Checkout", "https://secure.nivara-shop.com/checkout?products=19:1"],
+      ["Thank you", "https://secure.nivara-shop.com/thankyou"],
+    ],
+  },
 ];
 
 function Arrow() {
@@ -144,6 +267,48 @@ function Arrow() {
 
 export function MarketingSite() {
   const [openFaq, setOpenFaq] = useState(0);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
+  const renderFaqItem = ([q, a]: string[], i: number) => (
+    <motion.div
+      layout
+      transition={{
+        layout: {
+          duration: 0.24,
+          ease: "easeOut",
+        },
+      }}
+      className={"faq-item " + (openFaq === i ? "faq-open" : "")}
+      key={q}
+    >
+      <button
+        onClick={() => setOpenFaq(openFaq === i ? -1 : i)}
+        aria-expanded={openFaq === i}
+      >
+        <span>{q}</span>
+        <b>{openFaq === i ? "−" : "+"}</b>
+      </button>
+      <AnimatePresence initial={false}>
+        {openFaq === i && (
+          <motion.p
+            key="answer"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{
+              duration: 0.22,
+              ease: "easeOut",
+            }}
+            style={{ overflow: "hidden" }}
+          >
+            {a}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+  const primaryFaqs = faqs.slice(0, 4);
+  const additionalFaqs = faqs.slice(4);
+
   return (
     <MotionConfig reducedMotion="user">
       <SiteFrame>
@@ -160,18 +325,25 @@ export function MarketingSite() {
                   <em>Developer</em>
                 </h1>
                 <p>
-                  I build and optimize Checkout Champ funnels for ecommerce
-                  brands. Checkout pages, landing pages, upsells, order bumps,
-                  Stripe and PayPal integration, Shopify sync and Konnektive
-                  campaigns. Clean code, measurable results and a checkout your
-                  customers actually complete.
+                  New York-based Checkout Champ &amp; Konnektive developer for
+                  NYC ecommerce brands. I build checkout pages, landing pages,
+                  upsells, order bumps, Shopify integrations, and campaigns for
+                  brands that need a reliable post-cart journey.
+                </p>
+                <p className="hero-location">
+                  Serving New York · Eastern Time (ET)
                 </p>
                 <div className="hero-actions">
-                  <a className="button primary" href={telegram}>
-                    <Send size={17} aria-hidden="true" /> Chat on Telegram
+                  <a className="button primary" href={`tel:${phone}`} data-conversion="call">
+                    Call {phoneDisplay}
                   </a>
-                  <a className="button secondary" href="#work">
-                    View My Work <Arrow />
+                  <a
+                    className="button secondary"
+                    href={bookingUrl}
+                    {...externalLinkProps(bookingUrl)}
+                    data-conversion="booking"
+                  >
+                    Book a 15-minute call <Arrow />
                   </a>
                 </div>
               </div>
@@ -180,41 +352,22 @@ export function MarketingSite() {
           </section>
 
           <section className="tool-strip">
-            <p>PLATFORMS AND TOOLS I WORK WITH EVERY DAY</p>
-            <div
-              className="tool-list"
-              role="group"
-              aria-label="Checkout Champ, Shopify, and Konnektive CRM"
-            >
+            <p>PLATFORMS AND TOOLS</p>
+            <div className="tool-list" aria-label="Platform logos">
               <div className="tool-track">
-                <div className="tool-set">
-                  <img
-                    src="https://www.checkoutchampdeveloper.com/assets/logo-checkoutchamp-Dem67qFk.png"
-                    alt="Checkout Champ"
-                  />
-                  <img
-                    src="https://www.checkoutchampdeveloper.com/assets/logo-shopify-CC3OD1By.png"
-                    alt="Shopify"
-                  />
-                  <img
-                    src="https://www.checkoutchampdeveloper.com/assets/logo-konnektive-CMG1OBuI.png"
-                    alt="Konnektive CRM"
-                  />
-                </div>
-                <div className="tool-set" aria-hidden="true">
-                  <img
-                    src="https://www.checkoutchampdeveloper.com/assets/logo-checkoutchamp-Dem67qFk.png"
-                    alt=""
-                  />
-                  <img
-                    src="https://www.checkoutchampdeveloper.com/assets/logo-shopify-CC3OD1By.png"
-                    alt=""
-                  />
-                  <img
-                    src="https://www.checkoutchampdeveloper.com/assets/logo-konnektive-CMG1OBuI.png"
-                    alt=""
-                  />
-                </div>
+                {[false, true].map((duplicate) => (
+                  <ul
+                    className="tool-set"
+                    aria-hidden={duplicate || undefined}
+                    key={duplicate ? "duplicate" : "original"}
+                  >
+                    {platformLogos.map(([name, src]) => (
+                      <li key={name}>
+                        <img src={src} alt={duplicate ? "" : name} />
+                      </li>
+                    ))}
+                  </ul>
+                ))}
               </div>
             </div>
           </section>
@@ -259,26 +412,7 @@ export function MarketingSite() {
             <div className="process-timeline">
               <span className="process-rail-cap process-rail-start" />
               <span className="process-rail-cap process-rail-end" />
-              {[
-                [
-                  "01",
-                  "Discovery & Planning",
-                  "I map your offer, funnel flow and tech stack, then document page scope, integrations and tracking before writing any code.",
-                  ClipboardList,
-                ],
-                [
-                  "02",
-                  "Build & Integrate",
-                  "Checkout pages, upsells and CRM connections are built inside Checkout Champ with clean code. Payments, pixels and webhooks are tested end to end.",
-                  Settings2,
-                ],
-                [
-                  "03",
-                  "Launch & Optimize",
-                  "Go live with a rollback plan, then iterate on order bumps, upsell layouts and payment routing using real conversion data.",
-                  Rocket,
-                ],
-              ].map(([n, t, d, Icon]) => (
+              {processTimeline.map(([n, t, d, Icon]) => (
                 <article className="process-timeline-card" key={n}>
                   <span className="process-timeline-number">{n}</span>
                   <div className="process-timeline-content">
@@ -307,22 +441,61 @@ export function MarketingSite() {
                 your existing Shopify, Stripe and Konnektive stack.
               </p>
             </div>
-            <div className="services-grid">
-              {services.map(([title, text], i) => {
-                const Icon = serviceIcons[i];
-                return (
-                  <a className="service-card" href="#contact" key={title}>
-                    <span className="card-icon" aria-hidden="true">
-                      <Icon size={17} strokeWidth={2} />
-                    </span>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                    <span className="learn">
-                      Learn more <Arrow />
-                    </span>
-                  </a>
-                );
-              })}
+            <div className="service-roadmap">
+              <div className="service-roadmap-timeline">
+                <ol className="service-timeline">
+                  {serviceTimelineOrder.map((serviceIndex) => {
+                    const [title, text] = services[serviceIndex];
+                    const Icon = serviceIcons[serviceIndex];
+
+                    return (
+                      <li className="service-timeline-item" key={title}>
+                        <a
+                          className="service-timeline-link"
+                          href={serviceLinks[serviceIndex]}
+                        >
+                          <span className="service-timeline-node" aria-hidden="true">
+                            <Icon size={17} strokeWidth={2} />
+                          </span>
+                          <h3>{title}</h3>
+                          <p>{text}</p>
+                          <span className="learn">
+                            Learn more <Arrow />
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+              <span className="service-roadmap-connector" aria-hidden="true" />
+              <div className="service-integration-panel">
+                <div className="service-integration-intro">
+                  <h3>Behind the checkout</h3>
+                  <p>The integrations that run underneath every stage above.</p>
+                </div>
+                {integrationServiceOrder.map((serviceIndex) => {
+                  const [title, text] = services[serviceIndex];
+                  const Icon = serviceIcons[serviceIndex];
+
+                  return (
+                    <a
+                      className="service-integration-link"
+                      href={serviceLinks[serviceIndex]}
+                      key={title}
+                    >
+                      <span className="service-integration-icon" aria-hidden="true">
+                        <Icon size={19} strokeWidth={2} />
+                      </span>
+                      <h3>{title}</h3>
+                      <p>{text}</p>
+                      <span className="learn">
+                        Learn more <Arrow />
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
             </div>
           </section>
 
@@ -336,8 +509,18 @@ export function MarketingSite() {
                 routing, Konnektive campaigns and analytics all working as one
                 system. That is how I build inside it.
               </p>
+              <p>
+                Gracious Marketing is a New York-based team serving NYC
+                ecommerce brands. Project delivery is supported by the wider
+                team; team names and photos will be added once confirmed.
+              </p>
               <div className="hero-actions">
-                <a className="button primary" href={telegram}>
+                <a
+                  className="button primary"
+                  href={telegram}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   <Send size={17} aria-hidden="true" /> Chat on Telegram
                 </a>
                 <a className="text-link" href="#services">
@@ -384,60 +567,140 @@ export function MarketingSite() {
               <span className="label">Featured Projects</span>
               <h2>Selected Checkout Champ Work</h2>
               <p>
-                A sample of the kind of engagements I take on. Full case studies
-                with metrics are available on request.
+                Explore approved product, checkout, and funnel pages from these
+                ecommerce projects.
               </p>
             </div>
             <div className="projects-grid">
+              {featuredProjects.map(
+                (
+                  { name, title, description, image, imageAlt, links },
+                  i,
+                ) => (
+                  <motion.article
+                    className="project-card will-change-transform"
+                    key={name}
+                    initial={{ opacity: 0, y: 36, rotateX: -9 }}
+                    whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                    whileHover={{ y: -6, scale: 1.015 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: 0.65,
+                      delay: i * 0.12,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    <div className="project-art">
+                      <img
+                        src={image}
+                        alt={imageAlt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                    <ul
+                      className="project-links"
+                      aria-label={`${name} project links`}
+                    >
+                      {links.map(([label, href]) => (
+                        <li key={label}>
+                          <a href={href} target="_blank" rel="noreferrer">
+                            {label} <Arrow />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.article>
+                ),
+              )}
+            </div>
+          </section>
+
+          <section id="pricing" className="section-pad pricing-section">
+            <div className="section-intro">
+              <span className="label">Pricing</span>
+              <h2>Checkout Champ Packages</h2>
+              <p>
+                Starting prices are pending final confirmation. No price or
+                package detail is published until it is approved.
+              </p>
+            </div>
+            <div className="pricing-grid">
               {[
-                [
-                  "DTC SUPPLEMENTS",
-                  "Subscription Funnel Rebuild",
-                  "Migrated a six figure per month supplement brand from a custom checkout into Checkout Champ with recurring billing, post purchase upsells and Konnektive sync.",
-                  "https://www.checkoutchampdeveloper.com/assets/product-detail-page-pLvx77W5.avif",
-                ],
-                [
-                  "UPSELL & DOWNSELL",
-                  "Upsell & Downsell in Champ",
-                  "One click post purchase upsell and downsell flow built inside Checkout Champ to increase average order value without breaking the customer journey.",
-                  "https://www.checkoutchampdeveloper.com/assets/upsell-downsell-champ-DRxJ5hiH.avif",
-                ],
-                [
-                  "CUSTOM CHECKOUT",
-                  "Custom Checkout Page in Champ",
-                  "Fully branded checkout page built inside Checkout Champ with custom fields, trust badges, and mobile optimized layout for higher conversion rates.",
-                  "https://www.checkoutchampdeveloper.com/assets/custom-checkout-page-champ-DX29MIvO.avif",
-                ],
-              ].map(([tag, title, text, image], i) => (
+                {
+                  title: "Checkout page build",
+                  text: "Custom Checkout Champ page with responsive design and payment setup.",
+                  Icon: LayoutTemplate,
+                },
+                {
+                  title: "Upsell / downsell funnel",
+                  text: "Post-purchase offers, conditional routing, and testing configuration.",
+                  Icon: PackagePlus,
+                },
+                {
+                  title: "Shopify + Konnektive integration",
+                  text: "End-to-end product, CRM, campaign, subscription, and tracking handoff.",
+                  Icon: Workflow,
+                },
+              ].map(({ title, text, Icon }, i) => (
                 <motion.article
-                  className="project-card will-change-transform"
+                  className="pricing-card"
                   key={title}
-                  style={{ transformStyle: "preserve-3d" }}
-                  initial={{ opacity: 0, y: 36, rotateX: -9 }}
-                  whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-                  whileHover={{
-                    y: -6,
-                    rotateY: i % 2 === 0 ? -3 : 3,
-                    scale: 1.015,
-                  }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -4 }}
+                  viewport={{ once: true, amount: 0.25 }}
                   transition={{
-                    duration: 0.65,
-                    delay: i * 0.12,
+                    duration: 0.5,
+                    delay: i * 0.1,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                 >
-                  <div className="project-art">
-                    <img src={image} alt={title} />
-                    <span>{tag}</span>
+                  <div className="pricing-card-heading">
+                    <span className="pricing-icon" aria-hidden="true">
+                      <Icon size={20} strokeWidth={1.9} />
+                    </span>
+                    <h3>{title}</h3>
+                    <span className="pricing-leader" aria-hidden="true" />
+                    <strong>Starting price: to be confirmed</strong>
                   </div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                  <a href="#contact">
-                    Full preview <Arrow />
-                  </a>
+                  <div className="pricing-card-footer">
+                    <p>{text}</p>
+                    <a className="pricing-link" href="#contact">
+                      Request package details <Arrow />
+                    </a>
+                  </div>
                 </motion.article>
               ))}
+            </div>
+          </section>
+
+          <section className="section-pad agency-section">
+            <div className="agency-section-inner">
+              <div>
+                <span className="label">For Agencies</span>
+                <h2>White-label for New York agencies</h2>
+                <p>
+                  Add specialist Checkout Champ capacity to your agency without
+                  changing the client relationship or exposing our team as the
+                  account-facing partner.
+                </p>
+              </div>
+              <div className="agency-actions">
+                <a
+                  className="button primary"
+                  href={bookingUrl}
+                  {...externalLinkProps(bookingUrl)}
+                  data-conversion="booking"
+                >
+                  Discuss a white-label project
+                </a>
+                <a className="text-link" href={`mailto:${email}`}>
+                  Email {email}
+                </a>
+              </div>
             </div>
           </section>
 
@@ -452,45 +715,45 @@ export function MarketingSite() {
                   us on Telegram and we will answer directly.
                 </p>
               </div>
-              <div className="faq-list">
-                {faqs.map(([q, a], i) => (
-                  <motion.div
-                    layout
-                    transition={{
-                      layout: {
-                        duration: 0.24,
-                        ease: "easeOut",
-                      },
+              <div className="faq-content">
+                <div className="faq-list" id="faq-list">
+                  {primaryFaqs.map(renderFaqItem)}
+                  <AnimatePresence initial={false}>
+                    {showAllFaqs && (
+                      <motion.div
+                        key="additional-faqs"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{
+                          duration: 0.36,
+                          ease: "easeInOut",
+                        }}
+                        style={{ overflow: "hidden" }}
+                      >
+                        {additionalFaqs.map((faq, i) =>
+                          renderFaqItem(faq, i + primaryFaqs.length),
+                        )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+                {faqs.length > 4 && (
+                  <button
+                    className="faq-toggle"
+                    type="button"
+                    aria-controls="faq-list"
+                    aria-expanded={showAllFaqs}
+                    onClick={() => {
+                      setShowAllFaqs((show) => !show);
+                      if (showAllFaqs && openFaq >= 4) {
+                        setOpenFaq(-1);
+                      }
                     }}
-                    className={"faq-item " + (openFaq === i ? "faq-open" : "")}
-                    key={q}
                   >
-                    <button
-                      onClick={() => setOpenFaq(openFaq === i ? -1 : i)}
-                      aria-expanded={openFaq === i}
-                    >
-                      <span>{q}</span>
-                      <b>{openFaq === i ? "−" : "+"}</b>
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {openFaq === i && (
-                        <motion.p
-                          key="answer"
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{
-                            duration: 0.22,
-                            ease: "easeOut",
-                          }}
-                          style={{ overflow: "hidden" }}
-                        >
-                          {a}
-                        </motion.p>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
-                ))}
+                    {showAllFaqs ? "Read less" : "Read more"}
+                  </button>
+                )}
               </div>
             </div>
           </section>
@@ -513,11 +776,16 @@ export function MarketingSite() {
                     </p>
                   </div>
                   <div className="cta-actions">
-                    <a className="button primary" href={telegram}>
-                      <Send size={17} aria-hidden="true" /> Chat on Telegram
+                    <a className="button primary" href={`tel:${phone}`} data-conversion="call">
+                      <Send size={17} aria-hidden="true" /> Call {phoneDisplay}
                     </a>
-                    <a className="button cta-secondary" href="/contact">
-                      Use the contact form <Arrow />
+                    <a
+                      className="button cta-secondary"
+                      href={bookingUrl}
+                      {...externalLinkProps(bookingUrl)}
+                      data-conversion="booking"
+                    >
+                      Book a 15-minute call <Arrow />
                     </a>
                   </div>
                 </div>

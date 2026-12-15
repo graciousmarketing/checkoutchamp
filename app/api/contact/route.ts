@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-const recipient = "sam.humangrp@gmail.com";
+const recipient = "info@graciousmarketing.com";
 
 export async function POST(request: Request) {
   if (!process.env.RESEND_API_KEY) {
@@ -13,15 +13,10 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const email = typeof body?.email === "string" ? body.email.trim() : "";
-  const storeUrl =
-    typeof body?.storeUrl === "string" ? body.storeUrl.trim() : "";
-  const projectType =
-    typeof body?.projectType === "string" ? body.projectType.trim() : "";
-  const volume = typeof body?.volume === "string" ? body.volume.trim() : "";
-  const offerType =
-    typeof body?.offerType === "string" ? body.offerType.trim() : "";
-  const currentStack =
-    typeof body?.currentStack === "string" ? body.currentStack.trim() : "";
+  const company =
+    typeof body?.company === "string" ? body.company.trim() : "";
+  const phone =
+    typeof body?.phone === "string" ? body.phone.trim() : "";
   const message = typeof body?.message === "string" ? body.message.trim() : "";
 
   if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -45,11 +40,8 @@ export async function POST(request: Request) {
       text: [
         `Name: ${name}`,
         `Email: ${email}`,
-        `Store or funnel URL: ${storeUrl || "Not provided"}`,
-        `Project type: ${projectType || "Not provided"}`,
-        `Monthly traffic or orders: ${volume || "Not provided"}`,
-        `Offer type: ${offerType || "Not provided"}`,
-        `Current stack: ${currentStack || "Not provided"}`,
+        `Company: ${company || "Not provided"}`,
+        `Phone: ${phone || "Not provided"}`,
         "",
         message,
       ].join("\n"),
