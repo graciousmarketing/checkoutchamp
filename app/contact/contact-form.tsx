@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { ArrowUpRight, LoaderCircle } from "lucide-react";
+import Link from "next/link";
 
 declare global {
   interface Window {
@@ -122,13 +123,9 @@ export function ContactForm() {
       <p className="form-reassurance">
         By submitting this form, you agree that Gracious Marketing may use
         the information provided to respond to your inquiry.{" "}
-        <a
-          href="https://www.graciousmarketing.com/privacy-policy/"
-          target="_blank"
-          rel="noreferrer"
-        >
+        <Link href="/privacy-policy">
           Privacy Policy
-        </a>
+        </Link>
       </p>
     </form>
   );

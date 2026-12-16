@@ -8,7 +8,11 @@ import {
   Target,
   Users,
 } from "lucide-react";
-import { SiteFrame, telegram } from "@/components/site-chrome";
+import {
+  BookingLink,
+  SiteFrame,
+  telegram,
+} from "@/components/site-chrome";
 import { AboutHeroVisual } from "@/components/about-hero-visual";
 
 const principles = [
@@ -86,9 +90,11 @@ export default function AboutPage() {
               >
                 Chat on Telegram
               </a>
-              <a className="button secondary" href="/contact">
-                Contact us <span>↗</span>
-              </a>
+              <BookingLink
+                className="button secondary"
+              >
+                Book a 15-minute call <span>↗</span>
+              </BookingLink>
             </div>
           </div>
           <AboutHeroVisual />
@@ -117,9 +123,6 @@ export default function AboutPage() {
                 </span>
                 <h3>{title}</h3>
                 <p>{text}</p>
-                <span className="principle-arrow" aria-hidden="true">
-                  →
-                </span>
               </article>
             ))}
           </div>

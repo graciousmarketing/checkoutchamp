@@ -1,9 +1,9 @@
-import { Send } from "lucide-react";
+import { CalendarDays, Send } from "lucide-react";
 import {
+  BookingLink,
   SiteFrame,
   telegram,
 } from "@/components/site-chrome";
-import { externalLinkProps } from "@/lib/external-link";
 import { ContactForm } from "./contact-form";
 
 const contactCards = [
@@ -58,17 +58,19 @@ export default function ContactPage() {
               Every message reaches the team directly. Use the form for a
               considered brief or choose the fastest route for a quick question.
             </p>
-            {process.env.NEXT_PUBLIC_BOOKING_URL && (
-              <a
-                className="button primary"
-                href={process.env.NEXT_PUBLIC_BOOKING_URL}
-                {...externalLinkProps(process.env.NEXT_PUBLIC_BOOKING_URL)}
-                data-conversion="booking"
-              >
-                Book a 15-minute call
-              </a>
-            )}
             <div className="contact-cards">
+              <BookingLink className="contact-card">
+                <span className="contact-icon">
+                  <CalendarDays size={18} aria-hidden="true" />
+                </span>
+                <div>
+                  <strong>Book a call</strong>
+                  <p>Book a 15-minute call</p>
+                </div>
+                <span className="contact-action" aria-hidden="true">
+                  ↗
+                </span>
+              </BookingLink>
               {contactCards.map(([title, detail, action, href]) => (
                 <a
                   className="contact-card"

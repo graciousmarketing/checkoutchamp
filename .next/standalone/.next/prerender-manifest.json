@@ -5,7 +5,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 45327,
+      "htmlSize": 44144,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -90,7 +90,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 37109,
+      "htmlSize": 36742,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -118,7 +118,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 25621,
+      "htmlSize": 27929,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -142,11 +142,39 @@
         "x-next-revalidate-tag-token"
       ]
     },
+    "/privacy-policy": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 23380,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/privacy-policy",
+      "dataRoute": "/privacy-policy.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
     "/services": {
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 27172,
+      "htmlSize": 27595,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -170,11 +198,39 @@
         "x-next-revalidate-tag-token"
       ]
     },
+    "/terms-and-conditions": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 122727,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/terms-and-conditions",
+      "dataRoute": "/terms-and-conditions.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
     "/thank-you": {
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 15146,
+      "htmlSize": 15602,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -202,8 +258,8 @@
   "dynamicRoutes": {},
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "21659f5d7957bfb45b17290a610041bc",
-    "previewModeSigningKey": "a820c162c1aaa1ee3df7ffdf84176a7be84768292783ec06b97694988f25460b",
-    "previewModeEncryptionKey": "bd8e692f21638958f88d0b6746e6bef54a97e93268b00ce4fa1a25680905d3fb"
+    "previewModeId": "058d17c9d19a3f88eba3f2a392cd7b19",
+    "previewModeSigningKey": "c5ecbc28495e304e9eed51edef59c2f5b8dfad81deb8060ec4609145cdaebe56",
+    "previewModeEncryptionKey": "0c262abfad8fec1c278f91f60be055b53e6dce25fa6d55abe6c8d2bc58819bd9"
   }
 }

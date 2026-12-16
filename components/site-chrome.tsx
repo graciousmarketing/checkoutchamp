@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Mail, Menu, Send, X } from "lucide-react";
@@ -9,8 +9,116 @@ export const telegram = "https://t.me/samdoomra";
 export const phone = "+19292946691";
 export const phoneDisplay = "(929) 294-6691";
 export const email = "info@graciousmarketing.com";
-export const bookingUrl =
-  process.env.NEXT_PUBLIC_BOOKING_URL || "/contact";
+const bookingUrl = "/api/booking";
+const BookingPopupContext = createContext<(() => void) | null>(null);
+
+type BookingLinkProps = Omit<React.ComponentProps<"a">, "href">;
+
+export function BookingLink({
+  children,
+  onClick,
+  ...props
+}: BookingLinkProps) {
+  const openBookingPopup = useContext(BookingPopupContext);
+
+  if (!openBookingPopup) {
+    throw new Error("BookingLink must be used inside SiteFrame.");
+  }
+
+  return (
+    <a
+      {...props}
+      href={bookingUrl}
+      target="_blank"
+      rel="noreferrer"
+      data-conversion="booking"
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) {
+          event.preventDefault();
+          openBookingPopup();
+        }
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+function BookingPopup({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+
+      const body = document.body;
+      const scrollY = window.scrollY;
+      const previousBodyStyles = {
+        position: body.style.position,
+        top: body.style.top,
+        left: body.style.left,
+        right: body.style.right,
+        width: body.style.width,
+      };
+
+      body.style.position = "fixed";
+      body.style.top = `-${scrollY}px`;
+      body.style.left = "0";
+      body.style.right = "0";
+      body.style.width = "100%";
+
+      return () => {
+        Object.assign(body.style, previousBodyStyles);
+        const root = document.documentElement;
+        const previousScrollBehavior = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        window.scrollTo(0, scrollY);
+        root.style.scrollBehavior = previousScrollBehavior;
+      };
+    }
+
+    if (dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="booking-popup"
+      aria-labelledby="booking-popup-title"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
+    >
+      <div className="booking-popup-header">
+        <h2 id="booking-popup-title">Book a 15-minute call</h2>
+        <button
+          className="booking-popup-close"
+          type="button"
+          aria-label="Close booking dialog"
+          onClick={() => dialogRef.current?.close()}
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
+      <iframe
+        src={bookingUrl}
+        title="Calendly appointment scheduler"
+        loading="eager"
+      />
+    </dialog>
+  );
+}
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -148,20 +256,8 @@ export function SiteFooter() {
 
         <div>
           <h4>LEGAL</h4>
-          <a
-            href="https://www.graciousmarketing.com/privacy-policy/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Privacy Policy
-          </a>
-          <a
-            href="https://www.graciousmarketing.com/terms-and-conditions/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Terms &amp; Conditions
-          </a>
+          <Link href="/privacy-policy">Privacy Policy</Link>
+          <Link href="/terms-and-conditions">Terms &amp; Conditions</Link>
           <a
             href="https://sales.graciousmarketing.com/"
             target="_blank"
@@ -182,12 +278,22 @@ export function SiteFrame({
   children: React.ReactNode;
   className?: string;
 }) {
+  const [bookingOpen, setBookingOpen] = useState(false);
+
   return (
-    <div className={`site-shell ${className}`}>
-      <SiteHeader />
-      {children}
-      <SiteFooter />
-    </div>
+    <BookingPopupContext.Provider value={() => setBookingOpen(true)}>
+      <>
+        <div className={`site-shell ${className}`}>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </div>
+        <BookingPopup
+          open={bookingOpen}
+          onClose={() => setBookingOpen(false)}
+        />
+      </>
+    </BookingPopupContext.Provider>
   );
 }
 

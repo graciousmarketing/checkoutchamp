@@ -33,7 +33,9 @@ export async function POST(request: Request) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev",
+      from:
+        process.env.RESEND_FROM_EMAIL ||
+        "no-reply@checkoutchamp.graciousmarketing.com",
       to: [recipient],
       reply_to: email,
       subject: `New inquiry from ${name}`,

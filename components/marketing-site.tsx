@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
-  bookingUrl,
+  BookingLink,
   email,
   phone,
   phoneDisplay,
@@ -208,7 +208,7 @@ const featuredProjects: Array<{
   description: string;
   image: string;
   imageAlt: string;
-  links: Array<[string, string]>;
+  stages: string[];
 }> = [
   {
     name: "Relivex",
@@ -217,16 +217,13 @@ const featuredProjects: Array<{
       "Lander, checkout, post-purchase offers, downsell, and thank-you flow.",
     image: "/assets/relivex.webp",
     imageAlt: "ReliveX product charging case",
-    links: [
-      ["Lander", "https://try.relivex.com/lander/"],
-      [
-        "Checkout",
-        "https://get.relivex.com/checkouts-d?products=46%3A1%3B12%3A1%3B5%3A1%3B10%3A1",
-      ],
-      ["Upsell 1", "https://get.relivex.com/offer1"],
-      ["Downsell", "https://get.relivex.com/downsell-offer1"],
-      ["Upsell 2", "https://get.relivex.com/offer2"],
-      ["Thank you", "https://get.relivex.com/thankyou"],
+    stages: [
+      "Lander",
+      "Checkout",
+      "Upsell 1",
+      "Downsell",
+      "Upsell 2",
+      "Thank you",
     ],
   },
   {
@@ -236,13 +233,7 @@ const featuredProjects: Array<{
       "Product page, checkout, post-purchase offers, and thank-you flow.",
     image: "/assets/ultradries.webp",
     imageAlt: "Ultradries leakproof underwear set",
-    links: [
-      ["Product", "https://ultradries.com/products/presell-v3-us"],
-      ["Checkout", "https://checkout.ultradries.com/checkout"],
-      ["Upsell 1", "https://checkout.ultradries.com/offer1"],
-      ["Upsell 2", "https://checkout.ultradries.com/offer2"],
-      ["Thank you", "https://checkout.ultradries.com/thankyou"],
-    ],
+    stages: ["Product", "Checkout", "Upsell 1", "Upsell 2", "Thank you"],
   },
   {
     name: "Nivara",
@@ -250,14 +241,7 @@ const featuredProjects: Array<{
     description: "Product page, checkout, and thank-you flow.",
     image: "/assets/nivara.webp",
     imageAlt: "Nivara FerraVital product bottle",
-    links: [
-      [
-        "Product",
-        "https://nivara-shop.com/products/ferravital-ferritin-support-cc",
-      ],
-      ["Checkout", "https://secure.nivara-shop.com/checkout?products=19:1"],
-      ["Thank you", "https://secure.nivara-shop.com/thankyou"],
-    ],
+    stages: ["Product", "Checkout", "Thank you"],
   },
 ];
 
@@ -337,14 +321,11 @@ export function MarketingSite() {
                   <a className="button primary" href={`tel:${phone}`} data-conversion="call">
                     Call {phoneDisplay}
                   </a>
-                  <a
+                  <BookingLink
                     className="button secondary"
-                    href={bookingUrl}
-                    {...externalLinkProps(bookingUrl)}
-                    data-conversion="booking"
                   >
                     Book a 15-minute call <Arrow />
-                  </a>
+                  </BookingLink>
                 </div>
               </div>
               <HomeHeroVisual />
@@ -574,7 +555,7 @@ export function MarketingSite() {
             <div className="projects-grid">
               {featuredProjects.map(
                 (
-                  { name, title, description, image, imageAlt, links },
+                  { name, title, description, image, imageAlt, stages },
                   i,
                 ) => (
                   <motion.article
@@ -601,14 +582,12 @@ export function MarketingSite() {
                     <h3>{title}</h3>
                     <p>{description}</p>
                     <ul
-                      className="project-links"
-                      aria-label={`${name} project links`}
+                      className="project-stages"
+                      aria-label={`${name} funnel stages`}
                     >
-                      {links.map(([label, href]) => (
-                        <li key={label}>
-                          <a href={href} target="_blank" rel="noreferrer">
-                            {label} <Arrow />
-                          </a>
+                      {stages.map((stage) => (
+                        <li key={stage}>
+                          <span>{stage}</span>
                         </li>
                       ))}
                     </ul>
@@ -689,14 +668,11 @@ export function MarketingSite() {
                 </p>
               </div>
               <div className="agency-actions">
-                <a
+                <BookingLink
                   className="button primary"
-                  href={bookingUrl}
-                  {...externalLinkProps(bookingUrl)}
-                  data-conversion="booking"
                 >
                   Discuss a white-label project
-                </a>
+                </BookingLink>
                 <a className="text-link" href={`mailto:${email}`}>
                   Email {email}
                 </a>
@@ -779,14 +755,11 @@ export function MarketingSite() {
                     <a className="button primary" href={`tel:${phone}`} data-conversion="call">
                       <Send size={17} aria-hidden="true" /> Call {phoneDisplay}
                     </a>
-                    <a
+                    <BookingLink
                       className="button cta-secondary"
-                      href={bookingUrl}
-                      {...externalLinkProps(bookingUrl)}
-                      data-conversion="booking"
                     >
                       Book a 15-minute call <Arrow />
-                    </a>
+                    </BookingLink>
                   </div>
                 </div>
               </div>

@@ -9,7 +9,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { SiteFrame, telegram } from "./site-chrome";
+import {
+  BookingLink,
+  SiteFrame,
+  telegram,
+} from "./site-chrome";
 
 const services = [
   [
@@ -188,9 +192,11 @@ export function ServicesPage() {
               >
                 <Send size={17} aria-hidden="true" /> Chat on Telegram
               </a>
-              <a className="button secondary" href="/#contact">
-                Contact form <span aria-hidden="true">→</span>
-              </a>
+              <BookingLink
+                className="button secondary"
+              >
+                Book a 15-minute call <span aria-hidden="true">→</span>
+              </BookingLink>
             </div>
           </div>
           <FunnelDashboard />
