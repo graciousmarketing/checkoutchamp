@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { createPortal } from "react-dom";
 import { Mail, Menu, Send, X } from "lucide-react";
 
 export const telegram = "https://t.me/samdoomra";
@@ -45,6 +46,33 @@ export function BookingLink({
   );
 }
 
+function lockPageScroll() {
+  const body = document.body;
+  const scrollY = window.scrollY;
+  const previousBodyStyles = {
+    position: body.style.position,
+    top: body.style.top,
+    left: body.style.left,
+    right: body.style.right,
+    width: body.style.width,
+  };
+
+  body.style.position = "fixed";
+  body.style.top = `-${scrollY}px`;
+  body.style.left = "0";
+  body.style.right = "0";
+  body.style.width = "100%";
+
+  return () => {
+    Object.assign(body.style, previousBodyStyles);
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, scrollY);
+    root.style.scrollBehavior = previousScrollBehavior;
+  };
+}
+
 function BookingPopup({
   open,
   onClose,
@@ -60,31 +88,7 @@ function BookingPopup({
 
     if (open) {
       if (!dialog.open) dialog.showModal();
-
-      const body = document.body;
-      const scrollY = window.scrollY;
-      const previousBodyStyles = {
-        position: body.style.position,
-        top: body.style.top,
-        left: body.style.left,
-        right: body.style.right,
-        width: body.style.width,
-      };
-
-      body.style.position = "fixed";
-      body.style.top = `-${scrollY}px`;
-      body.style.left = "0";
-      body.style.right = "0";
-      body.style.width = "100%";
-
-      return () => {
-        Object.assign(body.style, previousBodyStyles);
-        const root = document.documentElement;
-        const previousScrollBehavior = root.style.scrollBehavior;
-        root.style.scrollBehavior = "auto";
-        window.scrollTo(0, scrollY);
-        root.style.scrollBehavior = previousScrollBehavior;
-      };
+      return lockPageScroll();
     }
 
     if (dialog.open) dialog.close();
@@ -122,10 +126,20 @@ function BookingPopup({
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [backdropRoot, setBackdropRoot] = useState<HTMLElement | null>(null);
   const pathname = usePathname();
 
+  useEffect(() => {
+    setBackdropRoot(document.body);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    return lockPageScroll();
+  }, [menuOpen]);
+
   return (
-    <header className="site-header">
+    <header className={menuOpen ? "site-header mobile-menu-open" : "site-header"}>
       <div className="site-header-inner">
         <Link
           className="brand"
@@ -188,6 +202,18 @@ export function SiteHeader() {
           <Send size={16} aria-hidden="true" /> {phoneDisplay}
         </a>
       </div>
+      {backdropRoot &&
+        createPortal(
+          <button
+            className={menuOpen ? "nav-backdrop nav-backdrop-open" : "nav-backdrop"}
+            type="button"
+            aria-label="Close navigation"
+            aria-hidden={!menuOpen}
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={() => setMenuOpen(false)}
+          />,
+          backdropRoot,
+        )}
     </header>
   );
 }

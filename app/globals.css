@@ -92,6 +92,9 @@ a {
   background: none;
   font-size: 23px;
 }
+.nav-backdrop {
+  display: none;
+}
 .section-pad {
   padding: 110px 5.6vw;
 }
@@ -1193,13 +1196,13 @@ a {
   }
   .nav-links {
     display: flex;
-    position: absolute;
+    position: fixed;
     top: 64px;
-    left: auto;
+    left: 0;
     right: 0;
-    width: max-content;
-    min-width: 150px;
-    max-width: calc(100vw - 24px);
+    width: auto;
+    min-width: 0;
+    max-width: none;
     background: #fff;
     padding: 8px 10px;
     border-bottom: 1px solid var(--line);
@@ -2700,8 +2703,12 @@ html {
   }
 }
 @media (max-width: 640px) {
+  .site-header.mobile-menu-open {
+    z-index: 1001;
+  }
   .site-header-inner {
     padding-inline: 20px;
+    z-index: 2;
   }
   .site-header .brand {
     font-size: 16px;
@@ -2711,6 +2718,31 @@ html {
     align-items: stretch;
     gap: 0;
     margin: 0;
+    z-index: 3;
+  }
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 64px 0 0;
+    z-index: 1000;
+    padding: 0;
+    border: 0;
+    background: rgb(16 17 21 / 30%);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 280ms ease,
+      visibility 0s linear 280ms;
+  }
+  .nav-backdrop-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 280ms ease,
+      visibility 0s;
   }
   .nav-links a {
     width: 100%;
