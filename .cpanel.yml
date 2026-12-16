@@ -1,6 +1,9 @@
 ---
 deployment:
   tasks:
-    - /bin/echo "Starting CheckoutChamp deployment"
-    - /bin/cp -R /home/graciouscocp/repositories/checkoutchamp-deploy/. /home/graciouscocp/checkoutchamp/
-    - /bin/echo "CheckoutChamp files copied"
+    - export DEPLOYPATH=/home/graciouscocp/nextapp/
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp -R .next/standalone/. $DEPLOYPATH
+    - /bin/mkdir -p $DEPLOYPATH/.next
+    - /bin/cp -R .next/static $DEPLOYPATH/.next/
+    - /bin/cp -R public $DEPLOYPATH/
