@@ -2,8 +2,10 @@
 # Dependencies
 /node_modules/
 
-# Next.js development cache
-/.next/cache/
+# Next.js output; retain the production artifacts required by .cpanel.yml
+/.next/*
+!/.next/standalone/
+!/.next/static/
 
 # Local environment files
 .env*
