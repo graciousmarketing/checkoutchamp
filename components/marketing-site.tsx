@@ -697,6 +697,7 @@ export function MarketingSite() {
                   <AnimatePresence initial={false}>
                     {showAllFaqs && (
                       <motion.div
+                        className="faq-extra-items"
                         key="additional-faqs"
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}

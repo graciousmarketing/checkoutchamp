@@ -4699,6 +4699,11 @@ html {
   width: 100%;
 }
 
+.faq-extra-items {
+  gap: 16px;
+  display: grid;
+}
+
 .faq-item button {
   padding: 14px 0;
 }
@@ -4781,6 +4786,7 @@ html {
   background: #ffffff0a;
   border: 1px solid #fff3;
   border-radius: 999px;
+  justify-content: center;
   align-items: center;
   gap: 8px;
   display: inline-flex;
