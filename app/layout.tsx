@@ -49,6 +49,9 @@ export default function RootLayout({
 }>) {
   const gaId = process.env.NEXT_PUBLIC_GA4_ID;
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID || "GTM-NJF88CX5";
+  // Gracious Marketing site assistant (chat + voice). Both values are public: the key only works on this site's domain.
+  const assistantUrl = process.env.NEXT_PUBLIC_ASSISTANT_URL || "https://checkoutchamp-chatagent.vercel.app";
+  const assistantKey = process.env.NEXT_PUBLIC_ASSISTANT_KEY;
   const localBusinessSchema = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -103,6 +106,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </Script>
         {children}
         {process.env.NODE_ENV === "production" && <Analytics />}
+        {assistantKey && (
+          <Script
+            id="site-assistant"
+            src={`${assistantUrl.replace(/\/+$/, "")}/voice-widget.js`}
+            data-key={assistantKey}
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );
